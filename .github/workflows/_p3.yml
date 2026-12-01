@@ -1,0 +1,22 @@
+name: apply-mobile-fix-3
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/_p3.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and apply patch
+        run: |
+          curl -L -o /tmp/p3.zip 'https://aka.doubaocdn.com/s/PQXMR3SMi4'
+          unzip -o /tmp/p3.zip -d .
+          git config user.name 'yangyang-bot'
+          git config user.email 'bot@users.noreply.github.com'
+          git add src/assets/styles/mobile-app.scss src/views/TokenImport/TokenImport.vue src/components/Club/CampChallenge.vue
+          git commit -m 'fix(mobile): 登录弹窗/账号页/游戏tab/盐场蟠桃园按K60竖屏重排' || echo 'no changes'
+          git push
