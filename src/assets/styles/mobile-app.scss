@@ -2020,3 +2020,404 @@ html[data-theme="dark"] .welcome-actions .n-button--primary-type .n-button__cont
     display: none !important;
   }
 }
+
+/* ============ 第六轮：手机端排版整修（K60 实机反馈） ============ */
+/* 1. 底部导航让位于所有弹层（Arco / naive 弹窗层级约 1000+） */
+.app-tabbar {
+  z-index: 900 !important;
+}
+.app-more-sheet {
+  z-index: 1600 !important;
+}
+
+/* 2. 弹窗：不超出屏幕、内容区内滚动、底部留安全区 */
+@media (max-width: 767px) {
+  .arco-modal-mask,
+  .arco-modal-wrapper,
+  .n-modal-mask,
+  .n-modal-container {
+    z-index: 1200 !important;
+  }
+
+  .arco-modal,
+  .n-dialog {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: 12px auto !important;
+  }
+
+  .arco-modal-content {
+    display: flex !important;
+    flex-direction: column;
+    max-height: calc(100dvh - 24px) !important;
+  }
+
+  .arco-modal-header {
+    flex: 0 0 auto;
+  }
+
+  .arco-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .arco-modal-footer,
+  .n-dialog__action {
+    flex: 0 0 auto;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--app-surface);
+  }
+
+  /* 导入方式：三列等宽网格，不再互相遮挡（结构已改为按钮组） */
+  .import-method-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  /* “导入配置”独占一行，避免被按钮组压住（仅限弹窗内） */
+  .arco-modal .card-header {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+
+  .arco-modal .card-header > * {
+    max-width: 100%;
+  }
+
+  /* 3. 游戏功能页：tab 改为 3 列等宽网格，行高一致 */
+  .section-tabs {
+    overflow: visible !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .section-tabs .n-tabs-nav {
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  .section-tabs .n-tabs-nav,
+  .section-tabs .n-tabs-nav-scroll-wrapper,
+  .section-tabs .v-x-scroll,
+  .section-tabs .n-tabs-nav-scroll-content {
+    height: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .section-tabs .n-tabs-nav-scroll-content {
+    display: block !important;
+  }
+
+  .section-tabs .n-tabs-scroll-padding {
+    display: none !important;
+  }
+
+  .section-tabs .n-tabs-wrapper {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+  }
+
+  .section-tabs .n-tabs-tab-wrapper {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .section-tabs .n-tabs-tab {
+    width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--app-surface-2);
+    box-sizing: border-box;
+  }
+
+  .section-tabs .n-tabs-tab-wrapper {
+    display: flex !important;
+    align-items: stretch;
+  }
+
+  .section-tabs .n-tabs-tab.n-tabs-tab--active {
+    background: var(--app-accent-soft);
+  }
+
+  .section-tabs .n-tabs-tab__label {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /* 分段式 tab（盐场 / 蟠桃园 / 排行榜）同样换行等宽 */
+  .n-tabs--segment-type .n-tabs-nav,
+  .n-tabs--segment-type .n-tabs-nav-scroll-wrapper,
+  .n-tabs--segment-type .v-x-scroll,
+  .n-tabs--segment-type .n-tabs-nav-scroll-content,
+  .n-tabs--segment-type .n-tabs-wrapper,
+  .n-tabs--segment-type .n-tabs-rail {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .n-tabs--segment-type .n-tabs-scroll-padding {
+    display: none !important;
+  }
+
+  .n-tabs--segment-type .n-tabs-rail {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px;
+    padding: 4px !important;
+    box-sizing: border-box;
+  }
+
+  .n-tabs--segment-type .n-tabs-capsule,
+  .n-tabs--segment-type .n-tabs-bar {
+    display: none !important;
+  }
+
+  .n-tabs--segment-type .n-tabs-tab {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: none !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--app-surface-2);
+  }
+
+  .n-tabs--segment-type .n-tabs-tab.n-tabs-tab--active {
+    background: var(--app-accent-soft);
+  }
+
+  .n-tabs--segment-type .n-tabs-tab__label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+  }
+
+  /* 4. 游戏功能内容网格：单列 + 子项允许收缩，避免整行被撑宽 */
+  .game-status-container {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px 0 !important;
+  }
+
+  .game-status-container > *,
+  .game-status-container > * > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .salt-field-group,
+  .peach-group,
+  .rank-group {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  /* 5. 盐场 / 蟠桃园容器不再固定高度裁切内容 */
+  .warrank-full-container,
+  .warrank-full-container.style2-container {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .warrank-full-container > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  /* 6. 表格统一转为“纵向卡片式”：不横向滚动，单元格自动换行 */
+  .n-table,
+  .n-table .n-scrollbar,
+  .n-table .n-scrollbar-container,
+  .n-table .n-table__content {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .n-table table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+  }
+
+  .n-table col {
+    width: auto !important;
+  }
+
+  .n-table th,
+  .n-table td {
+    white-space: normal !important;
+    word-break: break-word;
+    font-size: 12px !important;
+    padding: 6px 4px !important;
+  }
+
+  /* 7. 账号页头部：标题、视图切换、排序、批量操作全部纵向整齐排布 */
+  .tokens-section .section-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .tokens-section .section-main {
+    width: 100% !important;
+  }
+
+  .tokens-section .section-title-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .tokens-section .section-title-row h2 {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin: 0 !important;
+    font-size: 16px !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tokens-section .section-title-row .n-radio-group {
+    margin-left: auto;
+  }
+
+  .tokens-section .sort-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 8px;
+  }
+
+  .tokens-section .sort-buttons .n-button {
+    width: 100% !important;
+  }
+
+  .tokens-section .header-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 8px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  .tokens-section .header-actions .multi-game-selection-count {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .tokens-section .header-actions .n-button {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  /* 8. 营地挑战 / 阵营对比等复合卡片：纵向堆叠，按钮不挤出屏幕 */
+  .camp-challenge-container {
+    padding: 10px !important;
+    min-height: 0 !important;
+  }
+
+  .camp-challenge-container .toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .camp-challenge-container .toolbar .left {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .camp-challenge-container .match-title {
+    flex: 1 1 100%;
+    font-size: 15px !important;
+    white-space: normal !important;
+  }
+
+  .camp-challenge-container .toolbar .left .n-radio-group {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    flex-wrap: wrap !important;
+  }
+
+  .camp-challenge-container .toolbar .left .n-radio-button {
+    width: 100% !important;
+    text-align: center;
+    justify-content: center;
+    display: flex;
+  }
+
+  .camp-challenge-container .toolbar .right {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  .camp-challenge-container .club-vs-container {
+    flex-direction: column !important;
+  }
+
+  .camp-challenge-container .club-info {
+    flex: none !important;
+    width: 100% !important;
+    padding: 12px !important;
+    box-sizing: border-box;
+  }
+
+  .camp-challenge-container .vs-badge-container {
+    padding: 6px 0 !important;
+  }
+
+  .n-radio-group {
+    max-width: 100% !important;
+  }
+}

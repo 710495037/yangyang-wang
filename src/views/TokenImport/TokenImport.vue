@@ -40,18 +40,18 @@
         </template>
         <div class="card-header">
           <!-- 导入方式选择 -->
-          <n-radio-group
-            v-model:value="importMethod"
-            class="import-method-tabs"
-            size="small"
-          >
-            <n-radio-button value="manual"> 手动输入 </n-radio-button>
-            <n-radio-button value="url"> URL获取 </n-radio-button>
-            <n-radio-button value="wxQrcode"> 微信扫码获取 </n-radio-button>
-            <n-radio-button value="mobile"> 手机号验证码 </n-radio-button>
-            <n-radio-button value="bin"> BIN多角色获取 </n-radio-button>
-            <n-radio-button value="singlebin"> BIN单角色获取 </n-radio-button>
-          </n-radio-group>
+          <div class="import-method-tabs">
+            <button
+              v-for="m in importMethods"
+              :key="m.value"
+              type="button"
+              class="import-method-btn"
+              :class="{ 'is-active': importMethod === m.value }"
+              @click="importMethod = m.value"
+            >
+              {{ m.label }}
+            </button>
+          </div>
         </div>
 
         <!-- One-click import from a backup / config file -->
@@ -743,6 +743,16 @@ const showEditModal = ref(false);
 const editFormRef = ref(null);
 const editingToken = ref(null);
 const importMethod = ref("manual");
+
+// 手机端优先：导入方式改为等宽网格按钮，避免换行后互相遮挡
+const importMethods = [
+  { value: "manual", label: "手动输入" },
+  { value: "url", label: "URL获取" },
+  { value: "wxQrcode", label: "微信扫码获取" },
+  { value: "mobile", label: "手机号验证码" },
+  { value: "bin", label: "BIN多角色获取" },
+  { value: "singlebin", label: "BIN单角色获取" },
+];
 const refreshingTokens = ref(new Set());
 const connectingTokens = ref(new Set());
 // 从localStorage读取上次的视图模式，默认为列表视图
@@ -2225,8 +2235,39 @@ onUnmounted(() => {
 
   .import-method-tabs {
     margin-top: var(--spacing-md);
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .import-method-btn {
+    min-width: 0;
+    padding: 8px 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light, #eee);
+    background: var(--bg-primary, #fff);
+    color: var(--text-primary, #222);
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition:
+      transform 0.12s ease,
+      background 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .import-method-btn:active {
+    transform: scale(0.96);
+  }
+
+  .import-method-btn.is-active {
+    background: linear-gradient(135deg, #ff8a5c, #f0433b 60%, #d32b32);
+    border-color: transparent;
+    color: #fff;
   }
 }
 

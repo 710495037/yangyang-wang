@@ -7,14 +7,24 @@
           {{ scheduleText }}
         </NTag>
         <span class="match-title">营地挑战（30人俱乐部对决）</span>
-        <n-radio-group
-          v-model:value="selectedSide"
-          size="small"
-          style="margin-left: 12px"
-        >
-          <n-radio-button value="own">我方阵营阵容</n-radio-button>
-          <n-radio-button value="opponent">敌方阵营阵容</n-radio-button>
-        </n-radio-group>
+        <div class="side-switch">
+          <button
+            type="button"
+            class="side-switch__btn"
+            :class="{ 'is-active': selectedSide === 'own' }"
+            @click="selectedSide = 'own'"
+          >
+            我方阵营阵容
+          </button>
+          <button
+            type="button"
+            class="side-switch__btn"
+            :class="{ 'is-active': selectedSide === 'opponent' }"
+            @click="selectedSide = 'opponent'"
+          >
+            敌方阵营阵容
+          </button>
+        </div>
       </div>
       <div class="right">
         <NButton
@@ -3534,6 +3544,41 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.side-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-left: 12px;
+  flex: 1 1 100%;
+}
+
+.side-switch__btn {
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light, #e5e7eb);
+  background: var(--bg-primary, #fff);
+  color: var(--text-primary, #1f2225);
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.side-switch__btn:active {
+  transform: scale(0.97);
+}
+
+.side-switch__btn.is-active {
+  background: linear-gradient(135deg, #ff8a5c, #f0433b 60%, #d32b32);
+  border-color: transparent;
+  color: #fff;
 }
 
 /* 俱乐部 VS 阵营对比卡片 (参考蟠桃园) */
