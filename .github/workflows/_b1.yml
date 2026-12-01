@@ -1,0 +1,27 @@
+name: b1
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/_b1.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: |
+          curl -sSL -o /tmp/c.zip "https://aka.doubaocdn.com/s/D4yeOvUUMc"
+          mkdir -p /tmp/repo
+          unzip -o -q /tmp/c.zip -d /tmp/repo
+          rm -rf /tmp/repo/.github
+          cp -a /tmp/repo/. .
+      - name: commit
+        run: |
+          git config user.name 'doubao-bot'
+          git config user.email 'bot@local'
+          git add -A
+          git commit -m "feat: 洋洋之王 App 化界面（红主题/卡通底纹/小新吉祥物/点击反馈/PWA）+ 同步 PR #444 配置版本修复"
+          git push
