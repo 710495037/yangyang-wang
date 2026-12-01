@@ -157,33 +157,87 @@ export async function fillHangUpTime({
  * @param {Function} [fetchConfig] Fetch implementation for the official CDN.
  * @returns {Promise<object>} Validated task definitions and point-reward thresholds.
  */
-export async function loadDailyTaskConfig(
-  tokenStore,
-  tokenId,
-  fetchConfig = globalThis.fetch,
-) {
-  // 版本号必须取自 CDN 的 version.json，而不是 WebSocket 的
-  // system_getdatabundlever (dataBundleVer)：两者不在同一命名空间，
-  // dataBundleVer 对应的数据包不以 data/<ver>/config.json 形式发布。
-  const versionResponse = await fetchConfig(
-    "https://xxz-xyzw-res.hortorgames.com/data/version.json",
-    { signal: AbortSignal.timeout(15000) },
+const CONFIG_CDN_ORIGIN = "https://xxz-xyzw-res.hortorgames.com";
+const CONFIG_VERSION_PATH = "/data/version.json";
+const CONFIG_VERSION_PATTERN = /^[\w-]+$/;
+
+/**
+ * Fetch with a timeout that also works where AbortSignal.timeout is missing
+ * (older Android WebView builds used by packaged APKs).
+ * @param {Function} fetchConfig Fetch implementation.
+ * @param {string} url Request URL.
+ * @param {number} timeoutMs Abort threshold.
+ * @returns {Promise<object>} Fetch response.
+ */
+function fetchWithTimeout(fetchConfig, url, timeoutMs) {
+  if (typeof AbortController !== "function") return fetchConfig(url);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  return Promise.resolve(fetchConfig(url, { signal: controller.signal })).finally(
+    () => clearTimeout(timer),
   );
-  if (!versionResponse.ok)
-    throw new Error("官方任务配置版本读取失败");
-  const versionInfo = await versionResponse.json();
-  const version = versionInfo?.version;
-  if (typeof version !== "string" || !/^[\w-]+$/.test(version))
+}
+
+/**
+ * Read the authoritative configuration version from the official CDN.
+ * @param {Function} fetchConfig Fetch implementation.
+ * @returns {Promise<string>} Version directory name.
+ */
+async function readCdnConfigVersion(fetchConfig) {
+  const response = await fetchWithTimeout(
+    fetchConfig,
+    `${CONFIG_CDN_ORIGIN}${CONFIG_VERSION_PATH}`,
+    15000,
+  );
+  if (!response?.ok) throw new Error("官方任务配置版本读取失败");
+  const version = (await response.json())?.version;
+  if (typeof version !== "string" || !CONFIG_VERSION_PATTERN.test(version))
     throw new Error("官方未提供有效的任务配置版本");
+  return version;
+}
+
+/**
+ * Fallback version reported by the game server (dataBundleVer).
+ * Only used when the CDN is unreachable, mirroring upstream fallback behaviour.
+ * @param {object} tokenStore Live command transport.
+ * @param {string} tokenId Account identity.
+ * @returns {Promise<string|null>} Version or null when unavailable.
+ */
+async function readServerConfigVersion(tokenStore, tokenId) {
+  const send = tokenStore?.sendMessageWithPromise;
+  if (typeof send !== "function") return null;
+  try {
+    const response = await send(
+      tokenId,
+      "system_getdatabundlever",
+      {},
+      15000,
+    );
+    const version = response?.dataBundleVer;
+    return typeof version === "string" && CONFIG_VERSION_PATTERN.test(version)
+      ? version
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Download and validate one version's official configuration, cached per version.
+ * @param {string} version CDN version directory.
+ * @param {Function} fetchConfig Fetch implementation.
+ * @returns {Promise<object>} Validated configuration.
+ */
+function loadConfigForVersion(version, fetchConfig) {
   if (!configsByVersion.has(version)) {
     const loading = (async () => {
-      const response = await fetchConfig(
-        `https://xxz-xyzw-res.hortorgames.com/data/${version}/config.json`,
-        { signal: AbortSignal.timeout(30000) },
+      const response = await fetchWithTimeout(
+        fetchConfig,
+        `${CONFIG_CDN_ORIGIN}/data/${version}/config.json`,
+        30000,
       );
-      if (!response.ok) throw new Error("官方任务配置读取失败");
-      const config = await response.json();
-      return validateDailyTaskConfig(config);
+      if (!response?.ok) throw new Error("官方任务配置读取失败");
+      return validateDailyTaskConfig(await response.json());
     })();
     configsByVersion.set(version, loading);
     loading.catch(() => {
@@ -195,6 +249,40 @@ export async function loadDailyTaskConfig(
     }
   }
   return configsByVersion.get(version);
+}
+
+/**
+ * Load task targets from the official data version, preferring the CDN version
+ * and falling back to the game server's dataBundleVer when the CDN is blocked.
+ * @param {object} tokenStore Live command transport.
+ * @param {string} tokenId Selected account identity.
+ * @param {Function} [fetchConfig] Fetch implementation for the official CDN.
+ * @returns {Promise<object>} Validated task definitions and point-reward thresholds.
+ */
+export async function loadDailyTaskConfig(
+  tokenStore,
+  tokenId,
+  fetchConfig = globalThis.fetch,
+) {
+  const candidates = [];
+  let versionError;
+  try {
+    candidates.push(await readCdnConfigVersion(fetchConfig));
+  } catch (error) {
+    versionError = error;
+    const serverVersion = await readServerConfigVersion(tokenStore, tokenId);
+    if (serverVersion) candidates.push(serverVersion);
+  }
+  if (!candidates.length) throw versionError ?? new Error("官方任务配置版本读取失败");
+  let lastError;
+  for (const version of candidates) {
+    try {
+      return await loadConfigForVersion(version, fetchConfig);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError ?? new Error("官方任务配置读取失败");
 }
 
 /**

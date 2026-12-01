@@ -1970,3 +1970,53 @@ html[data-theme="dark"] .welcome-actions .n-button--primary-type,
 html[data-theme="dark"] .welcome-actions .n-button--primary-type .n-button__content {
   color: #c02b22 !important;
 }
+
+/* 手机竖屏：n-tabs 不再左右滑动，改为多行换行，选中态用胶囊底色 */
+@media (max-width: 767px) {
+  .n-tabs .n-tabs-nav-scroll-wrapper,
+  .n-tabs .v-x-scroll,
+  .n-tabs .n-tabs-rail {
+    overflow: visible !important;
+  }
+
+  .n-tabs .n-tabs-wrapper {
+    flex-wrap: wrap !important;
+    row-gap: 6px;
+    width: 100% !important;
+  }
+
+  .n-tabs .n-tabs-nav-scroll-content {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+  }
+
+  .n-tabs .n-tabs-tab-wrapper {
+    flex: 0 0 auto;
+  }
+
+  .n-tabs .n-tabs-tab .n-tabs-tab-pad {
+    display: none !important;
+  }
+
+  .n-tabs .n-tabs-tab {
+    padding: 6px 12px !important;
+    margin-right: 4px;
+    border-radius: 10px;
+    background: var(--app-surface-2);
+    transition: background 0.16s ease;
+  }
+
+  .n-tabs .n-tabs-tab.n-tabs-tab--active {
+    background: var(--app-accent-soft);
+  }
+
+  .n-tabs .n-tabs-tab__label {
+    font-size: 13px;
+  }
+
+  /* 线条指示条在换行布局下会错位，隐藏 */
+  .n-tabs .n-tabs-bar,
+  .n-tabs .n-tabs-capsule {
+    display: none !important;
+  }
+}
