@@ -1,0 +1,49 @@
+name: Build Android APK
+
+# Actions → Build Android APK → Run workflow，跑完在 Artifacts 下载 yangwang-apk
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: "Android 包名"
+        required: false
+        default: "com.yangyang.wang"
+      app_name:
+        description: "App 显示名称"
+        required: false
+        default: "洋洋之王"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: npm i -D @capacitor/cli@6 @capacitor/core@6 @capacitor/android@6
+      - run: |
+          npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.app_id }}" --web-dir dist
+          npx cap add android
+          npx cap sync android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yangwang-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
