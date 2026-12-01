@@ -1,0 +1,23 @@
+name: _p4
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: download
+        run: curl -L -o p4.zip "https://aka.doubaocdn.com/s/Nwb4pBUZfi" && ls -l p4.zip
+      - name: apply
+        run: |
+          unzip -o p4.zip -d .
+          ls -l src/assets/styles/mobile-app.scss
+          git config user.email "bot@example.com"
+          git config user.name "bot"
+          git add src/assets/styles/mobile-app.scss
+          git commit -m "fix(mobile): 第七轮排版-塔头对齐/头像收敛/统计字号/批量按钮网格/导入弹窗" || echo nochange
+          git push origin HEAD:main
