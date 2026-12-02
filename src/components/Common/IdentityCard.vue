@@ -53,9 +53,23 @@
       </div>
 
       <div class="resources" :class="{ collapsed: !isExpanded }" v-if="hasRole">
-        <div v-for="res in resList" :key="res.label" class="res-item">
-          <span class="label">{{ res.label }}</span>
+        <div
+          v-for="res in displayedResList"
+          :key="res.label"
+          class="res-item"
+          :title="res.label"
+          :aria-label="res.label"
+        >
+          <img
+            v-if="res.icon"
+            class="res-icon"
+            :src="res.icon"
+            :alt="res.label"
+            loading="lazy"
+          />
+          <span v-else class="res-abbr">{{ res.label.slice(0, 2) }}</span>
           <span class="value">{{ res.value }}</span>
+          <span class="res-name">{{ res.label }}</span>
         </div>
       </div>
       <div v-if="hasRole && showExpand" class="resources-toggle">
@@ -138,6 +152,59 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useTokenStore } from "@/stores/tokenStore";
 import { legacycolor as rawLegacyColor } from "@/utils/HeroList";
+import { itemIcon } from "@/utils/itemIcons";
+
+// 资源名称 → 游戏物品 id，用于取游戏内图标
+const RES_ITEM_IDS: Record<string, number> = {
+  金币: 900001,
+  金砖: 900002,
+  普通鱼竿: 1011,
+  金鱼竿: 1012,
+  珍珠: 1013,
+  复活丹: 1017,
+  招募令: 1001,
+  精铁: 1006,
+  彩玉: 1023,
+  进阶石: 1003,
+  蓝玉: 10002,
+  红玉: 10003,
+  四圣宝珠碎片: 10101,
+  金币袋子: 3001,
+  金砖袋子: 3002,
+  紫色随机碎片: 3005,
+  橙色随机碎片: 3006,
+  红色随机碎片: 3007,
+  精铁袋子: 3008,
+  进阶袋子: 3009,
+  梦魇袋子: 3010,
+  白玉袋子: 3011,
+  扳手袋子: 3012,
+  聚宝盆: 3020,
+  豪华聚宝盆: 3021,
+  红色万能碎片: 3201,
+  橙色万能碎片: 3302,
+  盐靛: 1019,
+  晶石: 1016,
+  皮肤币: 1020,
+  扫荡魔毯: 1021,
+  白玉: 1022,
+  贝壳: 1033,
+  金盐靛: 1035,
+  竞技场门票: 1007,
+  木制宝箱: 2001,
+  青铜宝箱: 2002,
+  黄金宝箱: 2003,
+  铂金宝箱: 2004,
+  钻石宝箱: 2005,
+  刷新券: 35002,
+  零件: 35009,
+  木柴火把: 1008,
+  青铜火把: 1009,
+  咸神火把: 1010,
+  军团币: 1014,
+  扳手: 1026,
+  助威币: 2101,
+};
 
 defineProps<{ visible?: boolean; embedded?: boolean }>();
 
@@ -615,11 +682,17 @@ const resList = computed(() => {
   const nonZero = allResources.filter((res) => res.raw > 0);
   const zero = allResources.filter((res) => res.raw === 0);
 
-  // 非零资源在前，零资源在后
-  return [...nonZero, ...zero];
+  // 非零资源在前，零资源在后；附带游戏内物品图标
+  return [...nonZero, ...zero].map((res) => ({
+    ...res,
+    icon: itemIcon(RES_ITEM_IDS[res.label]),
+  }));
 });
 
 const showExpand = computed(() => resList.value.length > 6);
+const displayedResList = computed(() =>
+  isExpanded.value ? resList.value : resList.value.slice(0, 6),
+);
 
 const initializeAvatar = () => {
   if (roleInfo.value && (roleInfo.value as any).headImg) {
@@ -948,26 +1021,48 @@ watch(() => roleInfo.value, initializeAvatar, { deep: true });
 
 .resources {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-top: 10px;
-  --res-item-height: 44px;
-}
-
-.resources.collapsed {
-  max-height: calc((var(--res-item-height) + 8px) * 2 + 8px);
-  overflow: hidden;
+  --res-item-height: 92px;
 }
 
 .res-item {
   background: var(--bg-primary);
   border: 1px solid var(--border-light);
-  border-radius: 10px;
-  padding: 8px 10px;
+  border-radius: 12px;
+  padding: 8px 4px 6px;
   min-height: var(--res-item-height);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.res-icon {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.res-abbr {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--app-accent-soft, rgba(240, 67, 59, 0.12));
+  color: var(--app-accent-solid, #f0433b);
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.res-name {
+  display: none;
 }
 
 .resources-toggle {
@@ -984,5 +1079,9 @@ watch(() => roleInfo.value, initializeAvatar, { deep: true });
 
 .res-item .value {
   font-weight: var(--font-weight-semibold);
+  font-size: 13px;
+  line-height: 1.2;
+  word-break: keep-all;
+  color: var(--text-primary);
 }
 </style>
