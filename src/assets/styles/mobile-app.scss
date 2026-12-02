@@ -2422,6 +2422,95 @@ html[data-theme="dark"] .welcome-actions .n-button--primary-type .n-button__cont
   }
 
 
+  /* 8.5 弹窗层级修正：遮罩必须在弹窗之下，否则弹窗变灰且点不动 */
+  .n-modal-mask {
+    z-index: 1 !important;
+  }
+
+  .n-modal {
+    z-index: 2 !important;
+  }
+
+  .arco-modal-mask {
+    z-index: 1 !important;
+  }
+
+  .arco-modal {
+    z-index: 2 !important;
+  }
+
+  /* 8.6 任务设置弹窗：两列压成单列，数字输入不再被裁 */
+  .settings-content .n-grid {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .settings-content .n-grid .n-grid-item {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-bottom: 10px;
+  }
+
+  .settings-content .settings-grid {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .settings-content .setting-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin-bottom: 10px !important;
+  }
+
+  .settings-content .setting-item .setting-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px !important;
+    line-height: 1.35;
+    white-space: normal;
+  }
+
+  .settings-content .setting-item > .n-input-number {
+    flex: 0 0 118px !important;
+    width: 118px !important;
+  }
+
+  .settings-content .setting-item > .n-select,
+  .settings-content .setting-item > .n-base-selection {
+    flex: 0 0 130px !important;
+    width: 130px !important;
+  }
+
+  .settings-content .setting-item > .n-input {
+    flex: 0 0 130px !important;
+    width: 130px !important;
+  }
+
+  /* 8.7 黑市采购清单：五列压成两列卡片行，删除按钮不再飞出屏幕 */
+  .settings-content div[style*="grid-template-columns: 220px"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    margin-bottom: 10px !important;
+    background: var(--app-surface-2);
+    border-radius: 12px;
+  }
+
+  .settings-content div[style*="grid-template-columns: 220px"] > *:nth-child(1),
+  .settings-content div[style*="grid-template-columns: 220px"] > *:nth-child(4) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .settings-content div[style*="grid-template-columns: 220px"] > * {
+    min-width: 0;
+  }
+
   /* 9. 通用 line 型 tab：默认三列等宽，俱乐部等四标签页两列 */
   .n-tabs--line-type .n-tabs-nav,
   .n-tabs--line-type .n-tabs-nav-scroll-wrapper,
