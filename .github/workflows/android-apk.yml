@@ -34,6 +34,10 @@ jobs:
           npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.app_id }}" --web-dir dist
           npx cap add android
           npx cap sync android
+      - name: 生成洋洋之王图标
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/make-icons.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
