@@ -10,6 +10,14 @@
           <template #checked>自动继续</template>
           <template #unchecked>手动停止</template>
         </n-switch>
+        <n-switch
+          v-model:value="backgroundMode"
+          size="small"
+          @update:value="toggleBackgroundMode"
+        >
+          <template #checked>后台挂机</template>
+          <template #unchecked>仅前台</template>
+        </n-switch>
         <n-input-number
           v-model:value="maxRetries"
           :min="1"
@@ -282,6 +290,8 @@ import {
   watch,
 } from "vue";
 import { useTokenStore } from "@/stores/tokenStore";
+import { bgSleep } from "@/utils/bgTimer";
+import { startKeepAlive, updateKeepAlive, stopKeepAlive } from "@/utils/keepAlive";
 import { BOSS_NAMES } from "./boss_names.js";
 
 const MAX_LOGS = 2000;
@@ -296,6 +306,10 @@ const selectedTokenIds = ref([]);
 const selectedGroupIds = ref([]);
 const searchKeyword = ref("");
 const autoContinue = ref(true);
+// 后台挂机：退到后台/熄屏后继续推关（原生前台服务 + 唤醒锁）
+const backgroundMode = ref(
+  localStorage.getItem("pushBackgroundMode") !== "0",
+);
 const maxRetries = ref(999999);
 const autoScroll = ref(true);
 const onlyErrors = ref(false);
@@ -751,7 +765,8 @@ function progressPercent(card) {
 }
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  // 用 Web Worker 计时，App 退后台/熄屏时不被 WebView 节流
+  return bgSleep(ms);
 }
 
 async function waitConnected(tokenId, timeoutMs = 3000) {
@@ -1173,6 +1188,19 @@ async function runOneBattle(tokenId, tokenName) {
   return { success: false, error: "未知战斗异常" };
 }
 
+function anyRunning() {
+  return Object.values(runningStates).some((state) => state?.running);
+}
+
+async function toggleBackgroundMode(value) {
+  localStorage.setItem("pushBackgroundMode", value ? "1" : "0");
+  if (value) {
+    if (anyRunning()) await startKeepAlive();
+  } else {
+    await stopKeepAlive();
+  }
+}
+
 async function startOne(tokenId) {
   const tokenName = getTokenName(tokenId);
   if (isRunning(tokenId)) {
@@ -1187,6 +1215,10 @@ async function startOne(tokenId) {
     runningStates[tokenId].running = false;
     runningStates[tokenId].lastError = "WebSocket 未连接";
     return;
+  }
+
+  if (backgroundMode.value) {
+    await startKeepAlive();
   }
 
   await initializeBattleData(tokenId, tokenName);
@@ -1256,6 +1288,13 @@ async function startOne(tokenId) {
       const result = await runOneBattle(tokenId, tokenName);
       if (result.stopped) break;
 
+      if (backgroundMode.value) {
+        const st = runningStates[tokenId];
+        updateKeepAlive({
+          text: `后台推关中：${st?.wins || 0}胜 ${st?.losses || 0}败 · 当前第 ${st?.level || "-"} 关`,
+        }).catch(() => {});
+      }
+
       if (!state || state.stopFlag) break;
 
       if (!result.success) {
@@ -1289,6 +1328,9 @@ async function startOne(tokenId) {
           await fetchTorchInfo(tokenId, tokenName, { silent: true });
         }
       } catch {}
+      if (!anyRunning()) {
+        await stopKeepAlive();
+      }
     }
   }
 }
