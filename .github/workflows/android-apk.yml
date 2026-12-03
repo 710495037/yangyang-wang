@@ -34,6 +34,8 @@ jobs:
           npx cap init "${{ github.event.inputs.app_name }}" "${{ github.event.inputs.app_id }}" --web-dir dist
           npx cap add android
           npx cap sync android
+      - name: 注入后台挂机原生模块
+        run: python3 scripts/patch-android-keepalive.py
       - name: 生成洋洋之王图标
         run: |
           python3 -m pip install --quiet pillow
