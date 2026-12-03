@@ -1,0 +1,24 @@
+name: sync-p8
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: download
+        run: curl -L --retry 3 -o p.zip https://aka.doubaocdn.com/s/VyetGfmVWk
+      - name: unzip
+        run: unzip -o p.zip
+      - name: commit
+        run: |
+          git config user.name "yangyang-bot"
+          git config user.email "bot@yangyang.local"
+          git add src scripts native
+          git commit -m "feat(push): 后台挂机 - 前台服务保活 + Worker 计时 + 开关" || echo nothing
+          git push origin HEAD:main
