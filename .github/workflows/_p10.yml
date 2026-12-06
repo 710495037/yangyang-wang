@@ -1,0 +1,22 @@
+name: apply-p10
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: download and apply
+        run: |
+          curl -sSL -o p10.zip https://aka.doubaocdn.com/s/jKN6a2WIvC
+          unzip -qo p10.zip -d .
+          rm -f p10.zip
+          git config user.name "bot"
+          git config user.email "bot@local"
+          git add src public/game-runtime
+          git commit -m "feat(game): 内置新引擎在线运行时 + 在线游戏页 (v1.9)" || echo nothing
+          git push origin HEAD:main
